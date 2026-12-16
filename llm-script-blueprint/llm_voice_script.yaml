@@ -135,25 +135,18 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: 'This argument is mandatory and must always be provided no matter
-            what!
+          default: 'Type of media requested:
 
-            "media_type" can only be one of 5 different values:
+            - "track": a specific track/tracks, or anything else such as a genre,
+            mood or "best songs" (then put matching song names in media_id)
 
-            - "track" if the search is about a specific track or a list of tracks.
+            - "album": an album/albums
 
-            - "album" if the search is about an album or a list of albums.
+            - "artist": an artist
 
-            - "artist" if the search is about an artist.
+            - "playlist": only when an explicit playlist is requested
 
-            - "playlist" if the search specifically requests a playlist.
-
-            - "radio" if the search is a radio channel.
-
-            media_type is mandatory and must always be provided. If a request does
-            not match any of these types, for example when music from a specific genre
-            is requested, then use "track" and provide a list of matching songs for
-            the "media_id" parameter.'
+            - "radio": a radio station'
         artist_prompt:
           name: Artist Prompt
           description: The prompt that the LLM will use to provide the artist.
@@ -161,10 +154,8 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: '"artist" is the artist the user requests to play, or the artist
-            of a specific track if the user mentions it while requesting to play a
-            specific song. If the artist is unknown or there are multiple artists
-            requested, use an empty string.'
+          default: 'Artist to play, or the artist of a requested track if mentioned.
+            Empty string if unknown or multiple artists are requested.'
         album_prompt:
           name: Album Prompt
           description: The prompt that the LLM will use to provide the album.
@@ -172,10 +163,8 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: '"album" is the album the user requests to play, or the album a
-            specific track is from if the user mentions it when requesting to play
-            a specific song. If the album is unknown or there are multiple albums
-            requested, use an empty string.'
+          default: 'Album to play, or the album of a requested track if mentioned.
+            Empty string if unknown or multiple albums are requested.'
         media_id_prompt:
           name: Media ID Prompt
           description: The prompt that the LLM will use to provide the media_id.
@@ -183,32 +172,19 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: 'This argument is mandatory and must always be provided no matter
-            what!
+          default: 'Name of the requested media; separate multiple values with a
+            semicolon.
 
-            media_id is the most specific from track, album, and artist.
+            - track: track name(s). If artists vary, use "Artist - Song"; if all
+            tracks are by the same artist, set artist and use only the song names.
 
-            "track" and "artist" can be a single value or multiple values.
+            - album: album name(s).
 
-            - If the search is about a track: Then media_id is the track name or a
-            list of track names (use a semicolon as separator). If there are multiple
-            artists in the result, use both the artist name and song name separated
-            by a dash as track name (example: "Artist name - Song name"). If all songs
-            are from the same artist, use the artist for the "artist" parameter, and
-            only use the song names as track name.
+            - artist: artist name.
 
-            - If the search is about an album: Then media_id is the album name or
-            a list of album names (use a semicolon as separator).
+            - playlist: name without the word "playlist".
 
-            - If the search is about an artist: Then media_id is the artist name.
-
-            - If the search is a specific playlist: Then media_id is the requested
-            playlist without the word playlist at the start or end (example: instead
-            of "Favorite Songs playlist" return "Favorite Songs").
-
-            - If the search is a radio channel: Then media_id is the requested channel.
-
-            This is a mandatory argument and must always be provided.'
+            - radio: station name.'
         media_description_prompt:
           name: Media Description Prompt
           description: The prompt that the LLM will use to provide the media description.
@@ -216,11 +192,9 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: The "media_description" key is used to describe the media which
-            will be played. This can be taken from the voice command query, but it
-            should be only the part which is relevant for the media. So if the voice
-            request is "Play the best Queen songs on the living room player" the value
-            for "media_description" should be "the best Queen songs"
+          default: 'Only the media-relevant part of the request, without area or
+            player. E.g. for "Play the best Queen songs on the living room player"
+            use "the best Queen songs".'
         area_prompt:
           name: Area Prompt
           description: The prompt that the LLM will use to provide the area.
@@ -229,14 +203,8 @@ blueprint:
               multiline: true
               multiple: false
           default: 'The area or areas for which the music is requested. If the request
-            does not mention a target (either an area or a player), use the area the
-            request comes from.
-
-            If the area can not be determined from the request, or the device the
-            request comes from, do not use this parameter.
-
-            Only use both the "area" parameter and the "media_player" parameter together
-            if both are specifically used in the request.'
+            does not mention a target (either an area or a player), use the area
+            the request comes from, always!'
         media_player_prompt:
           name: Media Player Prompt
           description: The prompt that the LLM will use to provide the media player.
@@ -244,13 +212,9 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: 'Only use "media_player" if the request specifically mentions a
-            media player or multiple media players on which to play the music. This
-            has to be the entity_id of a media player provided by the Music Assistant
-            integration.
-
-            Only use both the "area" parameter and the "media_player" parameter together
-            if both are specifically used in the request.'
+          default: 'Only use if the request explicitly names media player(s). Must
+            be Music Assistant media player entity_id(s). Only combine with area
+            if both are explicitly mentioned.'
         shuffle_prompt:
           name: Shuffle Prompt
           description: The prompt that the LLM will use to determine whether to turn on shuffle or not.
@@ -258,22 +222,7 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: 'This argument is mandatory and must always be provided no matter
-            what!
-            
-            If the request mentions shuffling the music, then the "shuffle" is set to true. 
-            Otherwise, "shuffle" is set to false.
-            
-            For example, if the request is "Shuffle music by Muse", then "shuffle" should be set to true.
-            
-            If the request is "Play music by Billy Talent", "shuffle" would be false 
-            since the request did not mention or request to shuffle.
-
-            If the request is "Shuffle the playlist Liked Songs", then "shuffle" should be set to true.
-
-            If the request is "Play the artist Guns and Roses", "shuffle" should be set to false, since the request 
-            does not mention or request to shuffle.
-            '
+          default: 'True if the user asks to shuffle the music, otherwise false.'
     addition_conditions_actions:
       name: Additional actions
       icon: mdi:wrench
@@ -352,6 +301,7 @@ fields:
       boolean:
     name: Shuffle
     description: !input shuffle_prompt
+    required: true
 sequence:
 - variables:
     version: 20250526

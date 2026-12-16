@@ -20,3 +20,7 @@
 
 ## 20250526
 * Add default for `shuffle`  setting in case not set properly by LLM
+
+## 20261216
+* Shorten parameter prompt defaults to reduce LLM tool-definition tokens without losing rules
+* Mark `shuffle` as required
