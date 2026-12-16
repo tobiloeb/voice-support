@@ -20,12 +20,13 @@ blueprint:
 
     ## Example for script description
 
-    `This script is used to play music based on a voice request. The tool takes the
-    following arguments: media_type, artist, album, media_id, radio_mode, area, shuffle. media_id,
-    media_type, and shuffle are always required and must always be supplied as arguments to this
-    tool. An area or Music Assistant media player can optionally be provided in the
-    voice request as well. Use the parameters as described in the description of each
-    parameter. Use this tool whenever the user requests to play music.`
+    `This script plays music based on a voice request. The tool takes the following
+    arguments: media_type, media_id, media_description, artist, album, shuffle, area, media_player.
+    media_type, media_id, media_description, shuffle, artist and album are always required;
+    pass an empty string for artist or album if unknown or not applicable. area and media_player
+    are optional and should only be provided when explicitly mentioned in the request. Use the
+    parameters as described in the description of each parameter. Use this tool whenever the
+    user requests to play, listen to, or shuffle music.`
 
     ## Available variables for additional actions
 
@@ -135,10 +136,10 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: 'Type of media requested:
+          default: 'Type of media requested; must be one of:
 
             - "track": a specific track/tracks, or anything else such as a genre,
-            mood or "best songs" (then put matching song names in media_id)
+            mood or "best songs" (then put matching song titles in media_id)
 
             - "album": an album/albums
 
@@ -154,8 +155,9 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: 'Artist to play, or the artist of a requested track if mentioned.
-            Empty string if unknown or multiple artists are requested.'
+          default: 'Artist to play, or the artist of a requested track or album
+            if mentioned. Empty string if unknown, not applicable, or multiple artists
+            are requested. Do not add artists not mentioned in the request.'
         album_prompt:
           name: Album Prompt
           description: The prompt that the LLM will use to provide the album.
@@ -164,7 +166,8 @@ blueprint:
               multiline: true
               multiple: false
           default: 'Album to play, or the album of a requested track if mentioned.
-            Empty string if unknown or multiple albums are requested.'
+            Empty string if unknown, not applicable, or multiple albums are requested.
+            Do not add albums not mentioned in the request.'
         media_id_prompt:
           name: Media ID Prompt
           description: The prompt that the LLM will use to provide the media_id.
@@ -172,19 +175,21 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: 'Name of the requested media; separate multiple values with a
-            semicolon.
+          default: 'Name(s) of the media requested, matching the media_type;
+            separate multiple values with a semicolon.
 
-            - track: track name(s). If artists vary, use "Artist - Song"; if all
-            tracks are by the same artist, set artist and use only the song names.
+            - track: song title(s). For a genre, mood or "best songs", provide
+            several matching song titles, not the genre or mood itself. If artists
+            vary, use "Artist - Song"; if all tracks share one artist, set artist
+            and use only the song titles.
 
             - album: album name(s).
 
             - artist: artist name.
 
-            - playlist: name without the word "playlist".
+            - playlist: playlist name without the word "playlist".
 
-            - radio: station name.'
+            - radio: radio station name.'
         media_description_prompt:
           name: Media Description Prompt
           description: The prompt that the LLM will use to provide the media description.
@@ -193,8 +198,8 @@ blueprint:
               multiline: true
               multiple: false
           default: 'Only the media-relevant part of the request, without area or
-            player. E.g. for "Play the best Queen songs on the living room player"
-            use "the best Queen songs".'
+            player, keeping the user''s wording. E.g. for "Play the best Queen songs
+            on the living room player" use "the best Queen songs".'
         area_prompt:
           name: Area Prompt
           description: The prompt that the LLM will use to provide the area.
@@ -202,9 +207,10 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: 'The area or areas for which the music is requested. If the request
-            does not mention a target (either an area or a player), use the area
-            the request comes from, always!'
+          default: 'Area(s) explicitly requested. If no area or player is mentioned,
+            use the request''s source area only when it is known from context; otherwise
+            leave empty so the default player is used. Never guess an area. Use
+            area and media_player together only if both are explicitly mentioned.'
         media_player_prompt:
           name: Media Player Prompt
           description: The prompt that the LLM will use to provide the media player.
@@ -212,9 +218,10 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: 'Only use if the request explicitly names media player(s). Must
-            be Music Assistant media player entity_id(s). Only combine with area
-            if both are explicitly mentioned.'
+          default: 'Only use if the request explicitly names media player(s). Use
+            the exact Music Assistant media player entity_id, or the exact player
+            name if no entity_id is available. Only combine with area if both are
+            explicitly mentioned.'
         shuffle_prompt:
           name: Shuffle Prompt
           description: The prompt that the LLM will use to determine whether to turn on shuffle or not.
@@ -222,7 +229,8 @@ blueprint:
             text:
               multiline: true
               multiple: false
-          default: 'True if the user asks to shuffle the music, otherwise false.'
+          default: 'True if the user wants shuffled or randomized playback; false
+            otherwise, including when shuffle is not mentioned or explicitly declined.'
     addition_conditions_actions:
       name: Additional actions
       icon: mdi:wrench
@@ -240,7 +248,8 @@ blueprint:
 mode: parallel
 max_exceeded: silent
 description: This script is used to play music based on a voice request. Use the parameters
-  as described in the description of each parameter.
+  as described in the description of each parameter. Use this tool whenever the user
+  requests to play, listen to, or shuffle music.
 fields:
   media_type:
     selector:
